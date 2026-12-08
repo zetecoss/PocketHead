@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pocket Head</title>
+<style>
+@font-face{font-family:Panel;src:url(fonts/oswald.woff2)}
+@font-face{font-family:Logo;src:url(fonts/yellowtail.woff2)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#0b0a09;font-family:Panel,sans-serif;color:#e9e1cc;touch-action:none}
+button,select{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+/* cabinet: tolex covering with cream piping */
+#cab{position:fixed;inset:0;padding:6px 10px 8px;display:flex;flex-direction:column;background-color:#151312}
+#head{display:flex;align-items:center;justify-content:space-between;height:15%;min-height:44px;padding:0 6px}
+#logo{font-family:Logo,cursive;font-size:min(9.5vh,40px);color:#efe6cd;text-shadow:0 1px 0 #8d7d55,0 3px 4px #000;transform:rotate(-3deg)}
+#info{font-size:11px;letter-spacing:.08em;color:#a49b85;text-align:right;flex:1;margin-right:14px;line-height:1.35}
+#info b{color:#e9e1cc;font-weight:500}
+#gear{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#f2efe8,#9a958b 55%,#55524b);box-shadow:0 3px 6px #000,inset 0 0 0 1px #0006}
+#gear svg{width:23px;height:23px;fill:#24221f}
+/* faceplate */
+#plate{flex:1;min-height:0;display:flex;align-items:stretch;border-radius:5px;padding:0 6px;color:#1c1812;
+  border:2px solid #e8dfc4;box-shadow:0 0 0 2px #000,0 8px 14px #000a,inset 0 1px 0 #fff9,inset 0 -2px 3px #0006;background-color:#b99d62}
+.group{display:flex;flex-direction:column;border-left:1px solid #0004;box-shadow:inset 1px 0 #fff5;padding:3px 2px 2px;min-width:0}
+.group:first-child{border-left:0;box-shadow:none}
+.group h3{font-size:9px;font-weight:500;letter-spacing:.34em;text-align:center;opacity:.7;height:13px}
+.knobs{flex:1;display:flex;min-height:0}
+.knob{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.knob svg{width:100%;max-height:calc(100% - 30px);flex:1;min-height:0;overflow:visible}
+.knob .name{font-size:11px;letter-spacing:.12em;white-space:nowrap}
+.knob .val{font-size:10px;opacity:.65;font-variant-numeric:tabular-nums;white-space:nowrap}
+#jack,#power{width:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:9px;letter-spacing:.2em}
+.meter{display:flex;flex-direction:column-reverse;gap:3px}
+.meter i{width:14px;height:5px;border-radius:1px;background:#3a2f1c;box-shadow:inset 0 1px 2px #000}
+.meter i.on{background:#7dff6a;box-shadow:0 0 6px #5f5}
+.meter i.on.hot{background:#ffb02e;box-shadow:0 0 6px #fa2}
+.meter i.on.clip{background:#ff3b2e;box-shadow:0 0 7px #f32}
+#meters{display:flex;gap:7px}
+/* jewel pilot lamp + bat toggle */
+#lamp{width:24px;height:24px;border-radius:50%;border:3px solid #cfcac0;box-shadow:0 2px 3px #0008;
+  background:repeating-conic-gradient(#0000 0 30deg,#fff2 30deg 45deg),radial-gradient(circle at 35% 30%,#a8493c,#4a0d08 70%)}
+.live #lamp{background:repeating-conic-gradient(#0000 0 30deg,#fff4 30deg 45deg),radial-gradient(circle at 35% 30%,#fff1d0,#ff4a22 35%,#b31000 80%);box-shadow:0 0 14px 4px #ff391499}
+#toggle{width:34px;height:46px;position:relative}
+#toggle::before{content:"";position:absolute;left:5px;top:11px;width:24px;height:24px;border-radius:50%;background:radial-gradient(#444 30%,#ddd 34%,#8a867d 70%,#555);box-shadow:0 2px 4px #0009}
+#toggle::after{content:"";position:absolute;left:12px;width:10px;height:26px;border-radius:6px;top:20px;background:linear-gradient(90deg,#777,#fff 40%,#999 70%,#555);box-shadow:0 4px 4px #0007;transition:top .08s}
+.live #toggle::after{top:0}
+/* grille cloth with footswitches */
+#deck{height:24%;min-height:78px;margin-top:8px;border-radius:5px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border:2px solid #000;box-shadow:inset 0 0 18px #000c,0 0 0 1px #6d675a}
+.foot{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;letter-spacing:.18em;min-width:70px;text-shadow:0 1px 2px #000}
+.foot .led{width:9px;height:9px;border-radius:50%;background:#3b0f0b;box-shadow:inset 0 1px 2px #000,0 0 0 2px #0008}
+.foot.on .led{background:#ff4130;box-shadow:0 0 9px 2px #f31}
+.foot .sw{width:min(11.5vh,50px);height:min(11.5vh,50px);border-radius:50%;background:radial-gradient(circle,#fdfcf8 0 8%,#a9a59c 26%,#e8e5dd 40%,#77736a 43%,#2b2925 47%,#b5b1a8 52%,#eeebe4 62%,#615e56 72%);box-shadow:0 4px 7px #000d}
+.foot:active .sw{transform:translateY(2px);box-shadow:0 2px 3px #000d}
+/* bottom bar: model + cab */
+#bar{display:flex;gap:8px;margin-top:8px;height:13%;min-height:42px}
+.btn{border-radius:4px;padding:0 12px;font-size:12px;letter-spacing:.14em;background:linear-gradient(#35312c,#1d1b18);box-shadow:inset 0 1px 0 #fff2,0 2px 4px #000;white-space:nowrap}
+/* strip of tape with the capture name written on it */
+.tape{flex:1;min-width:0;display:flex;align-items:center;color:#2a251b;background:linear-gradient(178deg,#eadfbd,#d9cca4);border-radius:1px;box-shadow:0 2px 4px #000}
+.tape button{width:36px;height:100%;font-size:17px;flex:none}
+.tape .t{flex:1;min-width:0;text-align:center;font-size:14px;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:center;padding:10px 4px}
+#cabtape{flex:.62}
+#cabsw.off{opacity:.5}
+/* pedalboard */
+#board{display:flex;gap:10px;width:96vw;height:min(290px,76vh)}
+.pedal{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;padding:8px 4px;border-radius:10px;color:#1c1812;border:1px solid #000;box-shadow:inset 0 2px 1px #fff7,inset 0 -5px 6px #0005,0 8px 14px #000}
+.pedal b{font-weight:500;letter-spacing:.14em;font-size:13px}
+.pedal .knobs{width:100%}
+.pedal .foot{text-shadow:none;color:#1c1812}
+#boardwrap{flex-direction:column;gap:8px}
+/* sheets */
+.sheet{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:5}
+.sheet.open{display:flex}
+.box{width:min(560px,94vw);max-height:92vh;overflow-y:auto;touch-action:pan-y;background:#201d1a;border:1px solid #8c7a50;border-radius:8px;padding:12px 16px;box-shadow:0 10px 40px #000}
+.box header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;letter-spacing:.2em}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid #fff1;font-size:13px}
+.row small{display:block;color:#988f7a;font-size:11px}
+.row select{background:#0f0e0c;border:1px solid #555;border-radius:4px;padding:5px 8px;width:56%}
+.row input[type=range]{width:45%;accent-color:#c9a85f}
+.row input[type=checkbox]{width:20px;height:20px;accent-color:#c9a85f}
+.item{display:block;width:100%;text-align:left;padding:10px 4px;border-top:1px solid #fff1;font-size:14px;word-break:break-all}
+.item.sel{color:#ffcf6a}
+/* tuner: analog needle meter */
+#vu{width:min(440px,86vw);background:radial-gradient(ellipse at 50% 110%,#fff3cf,#e6cf93 70%,#b89a5c);border:7px solid #111;border-radius:10px;color:#1c1812;text-align:center;padding:6px}
+#vu svg{width:100%;display:block}
+#note{font-size:46px;line-height:1.1}
+#toast{position:fixed;left:50%;bottom:17%;transform:translateX(-50%);background:#000e;border:1px solid #8c7a50;border-radius:5px;padding:7px 14px;font-size:12px;letter-spacing:.05em;display:none;z-index:9;max-width:90vw;text-align:center}
+</style>
+</head>
+<body>
+<div id="cab">
+  <div id="head">
+    <div id="logo">Pocket Head</div>
+    <div id="info"></div>
+    <button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 000-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 00-1.7-1L15 3.2h-4l-.4 2.7a7.6 7.6 0 00-1.7 1l-2.500-1-2 3.500L6.600 11a7.5 7.5 0 000 2l-2.100 1.600 2 3.500 2.500-1c.5.4 1.100.7 1.700 1l.4 2.700h4l.4-2.700c.6-.3 1.200-.6 1.700-1l2.500 1 2-3.500zM13 15.500a3.500 3.500 0 110-7 3.500 3.500 0 010 7z" transform="translate(-1 0)"/></svg></button>
+  </div>
+
+  <div id="plate">
+    <div class="group" id="jack"><span>SIGNAL</span><div id="meters"><div class="meter" id="mIn"></div><div class="meter" id="mOut"></div></div><span>IN&nbsp;OUT</span></div>
+    <div class="group" style="flex:2"><h3>DRIVE</h3><div class="knobs" id="g1"></div></div>
+    <div class="group" style="flex:3"><h3>TONE</h3><div class="knobs" id="g2"></div></div>
+    <div class="group" style="flex:2"><h3>SPACE</h3><div class="knobs" id="g3"></div></div>
+    <div class="group" style="flex:1.1"><h3>MASTER</h3><div class="knobs" id="g4"></div></div>
+    <div class="group" id="power"><div id="lamp"></div><button id="toggle" aria-label="Power"></button><span>POWER</span></div>
+  </div>
+
+  <div id="deck">
+    <button class="foot" data-ch="0"><span class="led"></span><span class="sw"></span><span>CH A</span></button>
+    <button class="foot" data-ch="1"><span class="led"></span><span class="sw"></span><span>CH B</span></button>
+    <button class="foot" data-ch="2"><span class="led"></span><span class="sw"></span><span>CH C</span></button>
+    <button class="foot" id="pedals"><span class="led"></span><span class="sw"></span><span>PEDALS</span></button>
+    <button class="foot" id="tuner"><span class="led"></span><span class="sw"></span><span>TUNER</span></button>
+    <button class="foot" id="riff"><span class="led"></span><span class="sw"></span><span>SAVE RIFF</span></button>
+  </div>
+
+  <div id="bar">
+    <button class="btn" id="folder">MODEL FOLDER</button>
+    <div class="tape"><button id="prev">&#9664;</button><div class="t" id="model"></div><button id="next">&#9654;</button></div>
+    <button class="btn" id="cabsw">CAB</button>
+    <div class="tape" id="cabtape"><div class="t" id="irname"></div></div>
+  </div>
+</div>
+
+<div class="sheet" id="settings"><div class="box">
+  <header><span>SETTINGS</span><button class="btn close" style="height:32px">DONE</button></header>
+  <div class="row"><div>Hiss filter<small>cuts rumble and fizz, slightly darker tone</small></div><input type="checkbox" id="hiss"></div>
+  <div class="row"><div>Auto noise gate<small>mute the strings, stay quiet, then tap (power on)</small></div><button class="btn" id="learn" style="height:34px">LEARN NOISE</button></div>
+  <div class="row"><div>Input device<small>your USB guitar interface</small></div><select id="inDev"></select></div>
+  <div class="row"><div>Output device<small>wired only, Bluetooth lags badly</small></div><select id="outDev"></select></div>
+  <div class="row"><div>Guitar is plugged into</div><select id="inCh"><option value="0">Input 1 / mono</option><option value="1">Input 2</option></select></div>
+  <div class="row"><div>Buffer<small>raise it if you hear crackles</small></div><select id="bursts"><option value="1">Tiny (lowest delay)</option><option value="2">Small</option><option value="4">Medium</option><option value="8">Safe</option></select></div>
+  <div class="row"><div>Level-match captures<small>so switching models doesn't jump in volume</small></div><input type="checkbox" id="normalize"></div>
+  <div class="row"><div>Eco mode<small>lighter processing, only works on slimmable (A2) captures</small></div><input type="checkbox" id="eco"></div>
+  <div class="row"><div>Delay time <small id="dms"></small></div><input type="range" id="delayMs" min="60" max="1200" step="10"></div>
+</div></div>
+
+<div class="sheet" id="boardwrap"><div id="board">
+  <div class="pedal" style="background:#7f9fb5"><b>COMPRESSOR</b><div class="knobs" id="p1"></div><button class="foot" data-pedal="compOn"><span class="led"></span><span class="sw"></span></button></div>
+  <div class="pedal" style="background:#7fa36b"><b>OVERDRIVE</b><div class="knobs" id="p2"></div><button class="foot" data-pedal="driveOn"><span class="led"></span><span class="sw"></span></button></div>
+  <div class="pedal" style="background:#c9c2ae"><b>CHORUS</b><div class="knobs" id="p3"></div><button class="foot" data-pedal="chorusOn"><span class="led"></span><span class="sw"></span></button></div>
+  <div class="pedal" style="background:#c4794f"><b>TREMOLO</b><div class="knobs" id="p4"></div><button class="foot" data-pedal="tremOn"><span class="led"></span><span class="sw"></span></button></div>
+  </div><button class="btn close" style="height:34px">BACK TO AMP</button></div>
+
+<div class="sheet" id="files"><div class="box">
+  <header><span id="ftitle"></span><span><button class="btn" id="rechoose" style="height:32px">CHANGE FOLDER</button> <button class="btn close" style="height:32px">CLOSE</button></span></header>
+  <div id="flist"></div>
+</div></div>
+
+<div class="sheet" id="tunerSheet"><div id="vu">
+  <svg viewBox="0 0 300 120"><g id="ticks" stroke="#1c1812"></g><line id="needle" x1="150" y1="130" x2="150" y2="22" stroke="#b3200f" stroke-width="2.5"/></svg>
+  <div id="note">--</div><div id="cents">play one string. output is muted</div>
+  <button class="btn close" style="height:34px;margin-top:6px;color:#eee">BACK TO AMP</button>
+</div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+
+/* ---------- textures, generated so no image files are needed ---------- */
+function texture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h); return `url(${c.toDataURL()})`;
+}
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const tolex = texture(180, 180, (g, w, h) => {
+  g.fillStyle = '#161412'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2600; i++) {
+    const x = rnd() * w, y = rnd() * h, r = .6 + rnd() * 1.7;
+    g.fillStyle = '#000a'; g.beginPath(); g.arc(x + .8, y + .9, r, 0, 7); g.fill();
+    g.fillStyle = `rgba(255,240,220,${.025 + rnd() * .06})`; g.beginPath(); g.arc(x, y, r * .8, 0, 7); g.fill();
+  }
+});
+const brushed = texture(600, 200, (g, w, h) => {
+  g.fillStyle = '#b99d62'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 5200; i++) {
+    g.fillStyle = rnd() > .5 ? `rgba(255,246,214,${rnd() * .16})` : `rgba(80,58,20,${rnd() * .13})`;
+    const x = rnd() * w, y = rnd() * h, l = 30 + rnd() * 190;
+    g.fillRect(x, y, l, 1); g.fillRect(x - w, y, l, 1);
+  }
+});
+const cloth = texture(12, 12, g => {
+  g.fillStyle = '#1b1916'; g.fillRect(0, 0, 12, 12);
+  g.fillStyle = '#4a453b'; g.fillRect(0, 0, 5, 2); g.fillRect(6, 6, 5, 2);
+  g.fillStyle = '#6d6654'; g.fillRect(2, 3, 2, 5); g.fillRect(8, 9, 2, 3);
+  g.fillStyle = '#0c0b0a'; g.fillRect(6, 0, 6, 5); g.fillRect(0, 6, 5, 5);
+});
+$('#cab').style.backgroundImage = tolex;
+$('#plate').style.background = `linear-gradient(100deg,#0003,#fff4 28%,#0000 45%,#fff2 70%,#0003),${brushed}`;
+$('#deck').style.background = `linear-gradient(#0006,#0000 40%,#0007),${cloth}`;
+
+/* ---------- native bridge (with a stand-in so the page also opens in a browser) ---------- */
+const mock = {
+  loadState: () => '', saveState() {}, devices: () => JSON.stringify({in: [], out: [], externalIn: false}),
+  start: () => '', stop() {}, setParam() {}, chooseFolder() {}, files: () => '[]', load() {}, unload() {},
+  status: () => JSON.stringify({running: false, in: 0, out: 0, cpu: 0, ms: -1, hz: 0, rate: 0}), saveRiff() {}
+};
+const N = window.Android || mock;
+
+/* ---------- state ---------- */
+// id order must match enum Param in engine.h
+const PARAM = {input:0, gate:1, bass:2, middle:3, treble:4, output:5, delay:6, reverb:7, delayMs:8, normalize:9, cabOn:10, tuner:11, eco:12, hiss:13, compOn:14, comp:15, driveOn:16, drive:17, chorusOn:18, chorus:19, tremOn:20, trem:21};
+const channelDefaults = () => ({input:0, gate:-70, bass:5, middle:5, treble:5, output:0, delay:0, reverb:.15, delayMs:380, cabOn:1, model:null, ir:null,
+  compOn:0, comp:.5, driveOn:0, drive:.4, chorusOn:0, chorus:.5, tremOn:0, trem:.5});
+let S = {ch: 0, chans: [channelDefaults(), channelDefaults(), channelDefaults()], inDev: 0, outDev: 0, inCh: 0, bursts: 2, normalize: 1, eco: 0, hiss: 0};
+try { const saved = JSON.parse(N.loadState() || 'null'); if (saved && saved.chans) S = Object.assign(S, saved); } catch (e) {}
+S.chans = S.chans.map(c => Object.assign(channelDefaults(), c)); // older saves lack newer settings
+const C = () => S.chans[S.ch];
+let saveTimer;
+const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => N.saveState(JSON.stringify(S)), 250); };
+const send = (k, v) => N.setParam(PARAM[k], +v);
+
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t.timer); t.timer = setTimeout(() => t.style.display = 'none', 3800);
+}
+
+/* ---------- knobs ---------- */
+const db = v => (v > 0 ? '+' : '') + v.toFixed(1) + ' dB';
+const ten = v => v.toFixed(1);
+const pct = v => Math.round(v * 100) + '%';
+const KNOBS = [
+  ['g1','input','INPUT',-20,20,0,db], ['g1','gate','THRESHOLD',-100,-20,-70, v => v <= -99.5 ? 'off' : Math.round(v) + ' dB'],
+  ['g2','bass','BASS',0,10,5,ten], ['g2','middle','MIDDLE',0,10,5,ten], ['g2','treble','TREBLE',0,10,5,ten],
+  ['g3','delay','DELAY',0,1,0,pct], ['g3','reverb','REVERB',0,1,.15,pct],
+  ['g4','output','OUTPUT',-40,12,0,db],
+  ['p1','comp','SQUEEZE',0,1,.5,pct], ['p2','drive','DRIVE',0,1,.4,pct], ['p3','chorus','DEPTH',0,1,.5,pct], ['p4','trem','DEPTH',0,1,.5,pct]
+];
+const knobUI = {};
+function knobSVG(i) {
+  let ticks = '';
+  for (let n = 0; n <= 10; n++) {
+    const a = (-135 + n * 27) * Math.PI / 180, s = Math.sin(a), c = -Math.cos(a);
+    ticks += `<line x1="${s*37}" y1="${c*37}" x2="${s*41}" y2="${c*41}" stroke="#1c1812" stroke-width="${n%5?1:2}"/>`;
+    if (n % 5 === 0) ticks += `<text x="${s*48}" y="${c*48+3}" font-size="9" text-anchor="middle" fill="#1c1812">${n}</text>`;
+  }
+  let flutes = '';
+  for (let n = 0; n < 36; n++) flutes += `<rect x="-1.1" y="-32.5" width="2.2" height="7" fill="#000" opacity=".75" transform="rotate(${n*10})"/><rect x="1.1" y="-31.5" width=".7" height="5" fill="#fff" opacity=".18" transform="rotate(${n*10})"/>`;
+  return `<svg viewBox="-54 -52 108 98">
+    <defs>
+      <radialGradient id="b${i}" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#55514b"/><stop offset=".55" stop-color="#1b1917"/><stop offset="1" stop-color="#050505"/></radialGradient>
+      <linearGradient id="a${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f4ec"/><stop offset=".3" stop-color="#8f8b82"/><stop offset=".52" stop-color="#e9e5da"/><stop offset=".75" stop-color="#77736b"/><stop offset="1" stop-color="#cfcbc1"/></linearGradient>
+    </defs>${ticks}
+    <circle cx="3" cy="6" r="33" fill="#000" opacity=".35"/>
+    <circle r="32.5" fill="url(#b${i})"/>
+    <g class="rot">${flutes}<rect x="-1.8" y="-31" width="3.6" height="13" rx="1" fill="#f3ead0"/></g>
+    <circle r="23" fill="url(#b${i})" stroke="#000" stroke-width=".8"/>
+    <circle r="15" fill="url(#a${i})" stroke="#000a"/>
+    <circle r="11" fill="none" stroke="#0002"/><circle r="7" fill="none" stroke="#fff5"/>
+    <g class="rot"><line x1="0" y1="-14" x2="0" y2="-22.5" stroke="#f7efd8" stroke-width="3" stroke-linecap="round"/></g>
+  </svg>`;
+}
+KNOBS.forEach(([group, key, name, min, max, def, fmt], i) => {
+  const el = document.createElement('div'); el.className = 'knob';
+  el.innerHTML = knobSVG(i) + `<div class="name">${name}</div><div class="val"></div>`;
+  $('#' + group).appendChild(el);
+  const show = () => {
+    const v = C()[key], a = -135 + 270 * (v - min) / (max - min);
+    el.querySelectorAll('.rot').forEach(r => r.setAttribute('transform', `rotate(${a})`));
+    el.querySelector('.val').textContent = fmt(v);
+  };
+  const put = v => { C()[key] = Math.min(max, Math.max(min, v)); send(key, C()[key]); show(); save(); };
+  let drag = null, lastTap = 0;
+  el.addEventListener('pointerdown', e => {
+    el.setPointerCapture(e.pointerId);
+    if (Date.now() - lastTap < 300) { put(def); drag = null; return; }
+    lastTap = Date.now(); drag = {x: e.clientX, y: e.clientY, v: C()[key]};
+  });
+  el.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const d = (drag.y - e.clientY) + (e.clientX - drag.x) * .5;
+    if (Math.abs(d) > 3) lastTap = 0;
+    put(drag.v + d / 190 * (max - min));
+  });
+  el.addEventListener('pointerup', () => drag = null);
+  el.addEventListener('pointercancel', () => drag = null);
+  knobUI[key] = show;
+});
+
+/* ---------- files ---------- */
+let list = [];
+const refreshList = () => { try { list = JSON.parse(N.files()); } catch (e) { list = []; } };
+const pretty = f => f ? f.name.replace(/\.(nam|wav)$/i, '') : null;
+function showNames() {
+  $('#model').textContent = pretty(C().model) || 'no capture loaded — pick your model folder';
+  $('#irname').textContent = pretty(C().ir) || 'no cab IR (tap to pick)';
+  $('#cabsw').classList.toggle('off', !C().cabOn);
+}
+function pick(kind, file) {
+  const key = kind === 'nam' ? 'model' : 'ir';
+  C()[key] = file; save(); showNames();
+  if (file) { if (kind === 'nam') toast('Loading ' + pretty(file) + '…'); N.load(kind, file.uri); } else N.unload(kind);
+}
+function openFiles(kind) {
+  refreshList();
+  if (!list.length) { N.chooseFolder(); return; }
+  const key = kind === 'nam' ? 'model' : 'ir', items = list.filter(f => f.name.toLowerCase().endsWith('.' + kind));
+  $('#ftitle').textContent = kind === 'nam' ? 'CAPTURES' : 'CAB IRs';
+  const box = $('#flist'); box.innerHTML = '';
+  const add = (label, file) => {
+    const b = document.createElement('button');
+    b.className = 'item' + (file && C()[key] && C()[key].uri === file.uri ? ' sel' : '');
+    b.textContent = label;
+    b.onclick = () => { pick(kind, file); $('#files').classList.remove('open'); };
+    box.appendChild(b);
+  };
+  add(kind === 'nam' ? '(no capture: clean DI)' : '(no cab IR)', null);
+  items.forEach(f => add(f.path || f.name, f));
+  if (!items.length) box.insertAdjacentHTML('beforeend', `<div class="row">No .${kind} files in this folder.</div>`);
+  $('#files').classList.add('open');
+}
+function step(dir) {
+  refreshList();
+  const nams = list.filter(f => /\.nam$/i.test(f.name));
+  if (!nams.length) { N.chooseFolder(); return; }
+  const at = nams.findIndex(f => C().model && f.uri === C().model.uri);
+  pick('nam', nams[at < 0 ? 0 : (at + dir + nams.length) % nams.length]);
+}
+$('#folder').onclick = () => openFiles('nam');
+$('#model').onclick = () => openFiles('nam');
+$('#irname').onclick = () => openFiles('wav');
+$('#rechoose').onclick = () => { $('#files').classList.remove('open'); N.chooseFolder(); };
+$('#prev').onclick = () => step(-1);
+$('#next').onclick = () => step(1);
+$('#cabsw').onclick = () => { C().cabOn = C().cabOn ? 0 : 1; send('cabOn', C().cabOn); showNames(); save(); };
+window.onFolder = () => { refreshList(); if (list.length) openFiles('nam'); else toast('No .nam or .wav files in that folder'); };
+window.onLoaded = (kind, error, rate, slim) => {
+  if (error) { C()[kind === 'nam' ? 'model' : 'ir'] = null; showNames(); save(); toast("Couldn't load: " + error); return; }
+  if (kind === 'nam') toast(rate > 0 && rate !== 48000 ? `Loaded, but it was made at ${rate} Hz and may sound off` : 'Capture loaded' + (slim ? ' (eco mode available)' : ''));
+};
+
+/* ---------- pedals ---------- */
+function showPedals() {
+  document.querySelectorAll('[data-pedal]').forEach(b => b.classList.toggle('on', !!C()[b.dataset.pedal]));
+  $('#pedals').classList.toggle('on', !!(C().compOn || C().driveOn || C().chorusOn || C().tremOn));
+}
+document.querySelectorAll('[data-pedal]').forEach(b => b.onclick = () => {
+  const k = b.dataset.pedal; C()[k] = C()[k] ? 0 : 1; send(k, C()[k]); showPedals(); save();
+});
+$('#pedals').onclick = () => $('#boardwrap').classList.add('open');
+
+/* ---------- channels ---------- */
+function applyChannel(reload) {
+  const c = C();
+  Object.keys(PARAM).forEach(k => { if (k in c) send(k, c[k]); });
+  Object.values(knobUI).forEach(f => f());
+  document.querySelectorAll('[data-ch]').forEach(b => b.classList.toggle('on', +b.dataset.ch === S.ch));
+  showPedals();
+  $('#delayMs').value = c.delayMs; $('#dms').textContent = c.delayMs + ' ms';
+  showNames();
+  if (reload) ['nam', 'wav'].forEach(kind => {
+    const f = c[kind === 'nam' ? 'model' : 'ir'];
+    if (f) N.load(kind, f.uri); else N.unload(kind);
+  });
+}
+document.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => {
+  if (+b.dataset.ch === S.ch) return;
+  S.ch = +b.dataset.ch; applyChannel(true); save();
+});
+
+/* ---------- power ---------- */
+let live = false;
+function setLive(on) { live = on; document.body.classList.toggle('live', on); }
+let feedbackOk = 0;
+window.startAudio = () => {
+  const d = JSON.parse(N.devices());
+  // built-in mic + speaker through a high-gain amp = painful feedback
+  if (!d.externalIn && Date.now() - feedbackOk > 6000) {
+    feedbackOk = Date.now(); setLive(false);
+    toast('No guitar interface found. Phone mic + speaker can howl! Use headphones and flip POWER again to go anyway.');
+    return;
+  }
+  const err = N.start(S.inDev, S.outDev, S.inCh, S.bursts);
+  if (err === 'permission') return;
+  setLive(!err);
+  if (err) toast(err);
+};
+$('#toggle').onclick = () => { if (live) { N.stop(); setLive(false); } else startAudio(); };
+window.onPaused = () => setLive(false);
+window.onDevices = () => { fillDevices(); if (live) { N.stop(); setLive(false); toast('Audio devices changed. Flip POWER to continue.'); } };
+
+/* ---------- settings ---------- */
+function fillDevices() {
+  const d = JSON.parse(N.devices());
+  [['#inDev', d.in, 'inDev'], ['#outDev', d.out, 'outDev']].forEach(([sel, arr, key]) => {
+    const s = $(sel); s.innerHTML = '';
+    [{id: 0, name: 'Automatic'}, ...arr].forEach(x => s.add(new Option(x.name, x.id)));
+    if (!arr.some(x => x.id === S[key])) S[key] = 0;
+    s.value = S[key];
+  });
+}
+const restart = () => { if (live) startAudio(); };
+['inDev', 'outDev', 'inCh', 'bursts'].forEach(k => {
+  $('#' + k).value = S[k];
+  $('#' + k).onchange = e => { S[k] = +e.target.value; save(); restart(); };
+});
+['normalize', 'eco', 'hiss'].forEach(k => {
+  $('#' + k).checked = !!S[k]; send(k, S[k]);
+  $('#' + k).onchange = e => { S[k] = e.target.checked ? 1 : 0; send(k, S[k]); save(); };
+});
+$('#delayMs').oninput = e => { C().delayMs = +e.target.value; $('#dms').textContent = e.target.value + ' ms'; send('delayMs', C().delayMs); save(); };
+$('#gear').onclick = () => { fillDevices(); $('#settings').classList.add('open'); };
+document.querySelectorAll('.close').forEach(b => b.onclick = () => {
+  b.closest('.sheet').classList.remove('open');
+  if (b.closest('#tunerSheet')) { send('tuner', 0); $('#tuner').classList.remove('on'); }
+});
+
+/* ---------- auto noise gate: listen to the silence, set the threshold just above it ---------- */
+let noise = null;
+$('#learn').onclick = () => {
+  if (!live) { toast('Flip POWER on first'); return; }
+  if (noise) return;
+  noise = []; toast('Listening\u2026 keep the strings muted');
+  setTimeout(() => {
+    const got = noise.sort((a, b) => a - b); noise = null;
+    if (!live || got.length < 10) { toast('Could not measure, try again'); return; }
+    // ignore the loudest 10% so a single click doesn't set the gate
+    const floor = 20 * Math.log10(got[Math.floor(got.length * .9)] + 1e-6) + C().input;
+    C().gate = Math.round(Math.min(-20, Math.max(-90, floor + 5)));
+    send('gate', C().gate); knobUI.gate(); save();
+    toast(floor + 5 > -35 ? 'Very noisy input. Threshold set, but move somewhere quieter.' : 'Threshold set to ' + C().gate + ' dB');
+  }, 2500);
+};
+
+/* ---------- tuner and riff catcher ---------- */
+for (let c = -50; c <= 50; c += 5) {
+  const a = c * .9 * Math.PI / 180, s = Math.sin(a), k = Math.cos(a), r = c % 25 ? 96 : 90;
+  $('#ticks').insertAdjacentHTML('beforeend', `<line x1="${150+s*r}" y1="${130-k*r}" x2="${150+s*104}" y2="${130-k*104}" stroke-width="${c?1.2:3.5}"/>`);
+}
+$('#tuner').onclick = () => {
+  if (!live) { toast('Flip POWER on first'); return; }
+  send('tuner', 1); $('#tuner').classList.add('on'); $('#tunerSheet').classList.add('open');
+};
+$('#riff').onclick = () => { $('#riff').classList.add('on'); setTimeout(() => N.saveRiff(), 60); };
+window.onRiff = msg => { $('#riff').classList.remove('on'); toast(msg); };
+const NOTES = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+function showPitch(hz) {
+  if (!(hz > 0)) return;
+  const midi = 69 + 12 * Math.log2(hz / 440), near = Math.round(midi), cents = Math.round((midi - near) * 100);
+  $('#note').textContent = NOTES[((near % 12) + 12) % 12] + (Math.floor(near / 12) - 1);
+  $('#note').style.color = Math.abs(cents) <= 4 ? '#1d6b22' : '#1c1812';
+  $('#cents').textContent = Math.abs(cents) <= 4 ? 'in tune' : (cents > 0 ? '+' : '') + cents + ' cents';
+  $('#needle').setAttribute('transform', `rotate(${cents * .9} 150 130)`);
+}
+
+/* ---------- meters + status ---------- */
+const meters = ['#mIn', '#mOut'].map(id => { const m = $(id); for (let i = 0; i < 9; i++) m.appendChild(document.createElement('i')); return m.children; });
+function level(leds, peak) {
+  const dbfs = 20 * Math.log10(peak + 1e-6);
+  [-48,-36,-27,-20,-15,-10,-6,-3,-1].forEach((t, i) => leds[i].className = dbfs > t ? 'on' + (i === 8 ? ' clip' : i >= 6 ? ' hot' : '') : '');
+}
+let tick = 0;
+setInterval(() => {
+  const tuning = $('#tunerSheet').classList.contains('open');
+  if (!live && tick++ % 10) return;
+  const st = JSON.parse(N.status(tuning && tick++ % 2 === 0));
+  level(meters[0], st.in); level(meters[1], st.out);
+  if (live && st.lost) { N.stop(); setLive(false); toast('Audio device disconnected'); }
+  if (tuning) showPitch(st.hz);
+  if (noise) noise.push(st.in);
+  $('#info').innerHTML = live && st.running
+    ? `LATENCY <b>${st.ms > 0 ? st.ms.toFixed(0) + ' ms' : '…'}</b> &nbsp; CPU <b style="${st.cpu > .8 ? 'color:#ff5a45' : ''}">${Math.round(st.cpu * 100)}%</b><br>${st.rate ? (st.rate / 1000) + ' kHz' : ''}`
+    : 'STANDBY';
+}, 60);
+
+refreshList();
+applyChannel(true);
+</script>
+</body>
+</html>

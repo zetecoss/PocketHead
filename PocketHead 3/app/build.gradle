@@ -1,0 +1,40 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.pockethead.app"
+    compileSdk 35
+    ndkVersion "27.2.12479018"
+
+    defaultConfig {
+        applicationId "com.pockethead.app"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        ndk { abiFilters "arm64-v8a" }
+        externalNativeBuild {
+            // Always optimise the audio code, even in the debug APK: unoptimised NAM can't run in real time.
+            cmake { arguments "-DANDROID_STL=c++_shared", "-DCMAKE_BUILD_TYPE=Release" }
+        }
+    }
+
+    buildFeatures { prefab true }
+
+    externalNativeBuild {
+        cmake {
+            path "src/main/cpp/CMakeLists.txt"
+            version "3.22.1"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.google.oboe:oboe:1.9.3"
+}
