@@ -1,0 +1,42 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Copy the project out of its subfolder
+        run: cp -r "PocketHead 3" "$RUNNER_TEMP/ph"
+
+      - name: Fetch the Neural Amp Modeler engine
+        run: |
+          git clone https://github.com/sdatkinson/NeuralAmpModelerCore.git "$RUNNER_TEMP/ph/third_party/NeuralAmpModelerCore"
+          cd "$RUNNER_TEMP/ph/third_party/NeuralAmpModelerCore"
+          git checkout 91d7a1391d01f7081c055560393658828ba825ce
+          git submodule update --init Dependencies/eigen
+
+      - name: Build
+        run: |
+          cd "$RUNNER_TEMP/ph"
+          gradle --no-daemon assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PocketHead-apk
+          path: ${{ runner.temp }}/ph/app/build/outputs/apk/debug/app-debug.apk
